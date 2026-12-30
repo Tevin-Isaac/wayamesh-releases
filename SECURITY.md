@@ -7,12 +7,12 @@ The contract and both wallets have had internal reviews, including AI-assisted o
 | | |
 |---|---|
 | Contract | `MeshPayV4` on Arc Testnet: [`0xc78DB98568bb86d2Ebba740E5E659FC2837aAC89`](https://explorer.testnet.arc.io/address/0xc78DB98568bb86d2Ebba740E5E659FC2837aAC89), source verified |
-| Android app | 1.7.1 beta 1 |
+| Android app | 1.8.0 beta 1 |
 | Web wallet | https://wayamesh.xyz/app |
 
 ## Update now
 
-Android versions before 1.7.1 sign payments for an older contract, and the current web wallet does not accept new payments from them. Install 1.7.1 over your current app; your wallet stays. Payments you already hold can still be settled, and the app offers to move your reserve.
+Android versions before 1.7.1 sign payments for an older contract, and the current web wallet does not accept new payments from them. Install 1.8.0 over your current app; your wallet stays. Payments you already hold can still be settled, and the app offers to move your reserve.
 
 ## Security changes in this release
 
@@ -36,6 +36,7 @@ Android versions before 1.7.1 sign payments for an older contract, and the curre
 - Money promised to unsettled payments is checked on the contract again before every withdrawal.
 
 **Both**
+- Money set aside for you is listed on your home screen, online and offline. The block explorer only tells the app whom to check; amounts and dates are read from the contract.
 - New contacts whose names look like someone you already saved are shown with part of their address.
 
 ## How payments are protected
@@ -62,7 +63,7 @@ Android versions before 1.7.1 sign payments for an older contract, and the curre
 
 - 152 contract tests. Seven are randomised with 128,000 actions each, including a payer who keeps trying to take guaranteed money back.
 - On Arc Testnet, a payer emptied their open balance to a second address and the guaranteed recipient was still paid.
-- 27 web wallet test suites and 160 mobile tests.
+- 27 web wallet test suites and 162 mobile tests.
 
 ## Before mainnet
 
