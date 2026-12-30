@@ -1,59 +1,79 @@
 # Wayamesh security
 
-**Status: testnet only. Not ready for real money.** This page says what is protected, what is not, and what must happen before any mainnet launch. It is written to match the code, not to reassure.
+**Status, 30 December 2026: testnet only. Not ready for real money.** This page says what is protected, what is not, and what must happen before a mainnet launch.
 
-The web wallet and the settlement contract have had internal reviews, including an AI-assisted one. An AI-assisted review is **not** an independent audit.
+The contract and both wallets have had internal reviews, including AI-assisted ones. That is **not** an independent audit.
 
-## What protects you today
+| | |
+|---|---|
+| Contract | `MeshPayV4` on Arc Testnet: [`0xc78DB98568bb86d2Ebba740E5E659FC2837aAC89`](https://explorer.testnet.arc.io/address/0xc78DB98568bb86d2Ebba740E5E659FC2837aAC89), source verified |
+| Android app | 1.7.1 beta 1 |
+| Web wallet | https://wayamesh.xyz/app |
 
-**Keys**
-- Keys are generated on your device. On the phone they live in the OS keystore (Android Keystore / iOS Keychain), gated by biometrics. On the web they are encrypted with your PIN or passphrase (PBKDF2 600,000 rounds + AES-GCM).
-- Wayamesh servers never see your keys, seed phrase or PIN.
-- Raising spending limits, the accept limit or the agent mandate needs biometric re-authentication on the phone, and the PIN on the web.
+## Update now
 
-**Payments**
-- A payment is an EIP-712 signed voucher that settles only from the payer's prepaid reserve in the `MeshPayV2` contract. The signature covers amount, recipient, fee, nonce, deadline and reference, so nobody can change them.
-- Receivers refuse vouchers that live longer than the withdrawal delay, are about to expire, use a non-canonical signature, or are addressed to someone else (those are only *carried*, with a warning).
-- Recipients that can never be right are refused everywhere: the zero address, the USDC token contract and the settlement contract.
-- A receiver holds at most a configurable amount of unsettled offline value per payer (default $100). Caps also limit unsettled payments (150), stored payments (400), messages (2,500), contacts (300) and message requests (40).
-- The contract has no owner, admin, pause or upgrade path. Withdrawals are delayed, which stops an honest payer from withdrawing right after handing over a payment. The delay does **not** stop a dishonest payer from settling a conflicting payment first (see below).
+Android versions before 1.7.1 sign payments for an older contract, and the current web wallet does not accept new payments from them. Install 1.7.1 over your current app; your wallet stays. Payments you already hold can still be settled, and the app offers to move your reserve.
 
-**Chat**
-- Messages are end-to-end encrypted to the recipient and signed by the sender. Relays see only sealed bytes under throwaway keys.
-- Every field of an incoming message is validated before it is stored; a malformed or hostile message cannot crash the app, and amounts shown come from the verified payment, never from the sender's claim.
-- Messages expire after 24 hours (signed timestamp, relay expiration tag and local purges). Contact cards show the full address and strip hidden or direction-changing characters.
+## Security changes in this release
+
+**Contract**
+- **Guarantees.** You can set money aside for one shop or person until a date. Until then only they can be paid from it, and you cannot withdraw it, spend it elsewhere or take it back.
+- A signed payment that its payer cannot cover can be recorded on the contract, which blocks that much from being withdrawn until it settles.
+- Contract wallets can no longer be payers, because changing their owner could cancel payments already handed over.
+- Setting an offline budget clears any earlier withdrawal request, and unused requests lapse.
+
+**Android**
+- Fingerprint or face unlock, including phones whose face unlock Android does not rate as strong.
+- Links from other apps can only open Wayamesh or fill in the Send screen for you to review.
+- The recovery phrase and signing out both ask for your fingerprint, face or phone PIN, if the phone has one set up. Screenshots are blocked on all recovery screens.
+- A received payment is shown as "not paid yet" until it settles, unless it is guaranteed.
+- Microphone, storage and draw-over-other-apps permissions removed.
+- Bluetooth payments from strangers are limited, so they cannot crowd out real ones.
+
+**Web**
+- The saved wallet is encrypted with your PIN and a second key that the browser will not export. Copied wallet data did not open in another browser in our test, even with the correct PIN.
+- Money promised to unsettled payments is checked on the contract again before every withdrawal.
+
+**Both**
+- New contacts whose names look like someone you already saved are shown with part of their address.
+
+## How payments are protected
+
+- A payment is signed on your device. The signature covers the amount, recipient, tip and contract, so nobody can change them, and the contract pays each payment once.
+- Signed payments do not expire, and nobody can cancel them.
+- The contract has no owner, admin key, pause or upgrade path. Circle can block an address or pause USDC itself.
+- Your keys and recovery phrase never leave your device. Wayamesh never asks for them.
 
 ## What is still true
 
-- **Offline payments are provisional until they settle.** A malicious payer can sign conflicting vouchers to different receivers; the first to settle wins and the other is not compensated on-chain. Accept offline only what you would trust the payer with. This is why receivers cap exposure per payer. Do not treat an unsettled payment as final money.
-- **The web PIN is a convenience lock.** Someone who copies the encrypted data from a browser can guess a 6-digit PIN offline. Use a passphrase for anything that matters. The phone's hardware keystore does not have this weakness.
-- **The phone's cloud backup is still protected by a 6-digit PIN**, not a 12+ character passphrase. This is a known gap; keep your seed phrase safe instead of relying on it.
-- **Chat is metadata-visible to relays** (your network address and the key you receive on), uses public relays that can drop or delay messages, and is not delivered in the background on the phone yet.
-- **Bluetooth hand-off and Bluetooth chat are Android-only and have not been tested on real devices.** The native receiver had a bug that rejected every write; it is fixed and covered by a simulation, not by a device test.
-- **The demo build's "Ask your wallet" feature reads its Claude API key from an `EXPO_PUBLIC_` variable, which is extractable from the APK.** Use a key you can revoke and move it behind a backend before any real release.
-- **M-Pesa add money / cash out is a testnet demo.** The ramp backend authorises requests with a wallet signature, but it has not been exercised against real Safaricom or independently reviewed.
-- **The first load of the web wallet runs code from the host.** A compromised host or build could ship a malicious app. Mainnet use needs reproducible builds and a published hash, or native apps only.
-- **No independent audit and no bug bounty yet.**
+- **A payment without a guarantee is a promise until it settles.** A dishonest payer using modified software can pay their own second address first, or sign the same money to two people. No blockchain can prevent this while everyone is offline. Settle before handing over anything you cannot afford to lose, or ask for a guarantee.
+- **A guarantee has an end date.** Settle before it. It also assumes that you receive payments on one phone.
+- **A web PIN is weaker than a passphrase** against someone who copies your whole browser profile or runs code in your browser.
+- **Ordinary face unlock is checked by the app, not by the phone's security chip.** A fingerprint is stronger.
+- **Adding a fingerprint or face to your phone can lock the wallet key.** Your recovery phrase is then the way back in.
+- **Unsettled payments exist only on your device.** Losing it before they settle can lose them.
+- **Chat relays can see your network address** and the key you receive on, but not your messages.
+- **Bluetooth, face and fingerprint unlock have not been tested on a range of real phones.**
+- **M-Pesa is a sandbox demo.**
+- **The web wallet runs code from its host.** A compromised host could serve a malicious version.
 
 ## What was tested
 
-- 33 hostile-input checks for chat and payments, plus phone-specific checks (`npm run test:security`), and cross-compatibility tests that make the phone and the Wayamesh web wallet seal and open each other's messages and reproduce the published test vectors (`npm test`).
-- The settlement contract has its own unit, fuzz and invariant tests (118 at the time of writing). The contract source is verified on the Arc Testnet explorer.
-- A funded end-to-end run on Arc Testnet: deposit to the reserve, sign offline, check, settle by a third party, courier fee paid, replay rejected.
+- 152 contract tests. Seven are randomised with 128,000 actions each, including a payer who keeps trying to take guaranteed money back.
+- On Arc Testnet, a payer emptied their open balance to a second address and the guaranteed recipient was still paid.
+- 26 web wallet test suites and 160 mobile tests.
 
-Not covered by tests: anything that needs a physical device (Bluetooth, camera, biometrics, iOS), real relays under load, and real Safaricom.
+## Before mainnet
 
-## Before any mainnet launch
-
-1. An independent audit of `MeshPayV2` and of the wallets' key handling and chat protocol, by a firm that audits wallets.
-2. A public bug bounty and a private way to report issues.
-3. Choose the mainnet withdrawal delay (7 days is planned) and redeploy; never reuse the testnet contract. Verify the source on the explorer.
-4. Reproducible builds, a published hash for the web wallet, and store-signed native apps.
-5. Real RPC providers with fallbacks, monitoring and alerting, and relays we operate in addition to public ones.
-6. Backups sealed with a passphrase instead of a PIN; the API key moved behind a backend.
-7. Spending and balance limits during a limited launch, and a way to pause the front end.
-8. Legal review for money transmission and sanctions screening in every country served.
+1. An independent audit of the contract and both wallets.
+2. A public bug bounty and a private way to report problems.
+3. A new deployment with a 7-day withdrawal delay.
+4. Testing on a range of real phones.
+5. The web wallet on its own subdomain, with a published hash of each build.
+6. A review and update of third-party packages.
+7. Small deposit limits at launch.
+8. Legal review in each country served.
 
 ## Reporting a problem
 
-Email the maintainers (see the contact on [wayamesh.xyz](https://wayamesh.xyz)) with details and, if you can, steps to reproduce. Please do not publish a vulnerability before we have had a chance to fix it.
+Use the contact on [wayamesh.xyz](https://wayamesh.xyz) and include steps to reproduce if you can. Please give us a chance to fix it before you publish it.
