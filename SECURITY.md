@@ -6,17 +6,18 @@ The contract and both wallets have had internal reviews, including AI-assisted o
 
 | | |
 |---|---|
-| Contract | `MeshPayV4` on Arc Testnet: [`0xc78DB98568bb86d2Ebba740E5E659FC2837aAC89`](https://explorer.testnet.arc.io/address/0xc78DB98568bb86d2Ebba740E5E659FC2837aAC89), source verified |
-| Android app | 1.8.0 beta 1 |
+| Contract | `MeshPayV5` on Arc Testnet: [`0xf381ae00699990d51197F00Ae33AB6454858D5B5`](https://explorer.testnet.arc.io/address/0xf381ae00699990d51197F00Ae33AB6454858D5B5), source verified |
+| Android app | 1.9.0 beta 1 |
 | Web wallet | https://wayamesh.xyz/app |
 
 ## Update now
 
-Android versions before 1.7.1 sign payments for an older contract, and the current web wallet does not accept new payments from them. Install 1.8.0 over your current app; your wallet stays. Payments you already hold can still be settled, and the app offers to move your reserve.
+Android versions before 1.9.0 sign payments for an older contract, and the current web wallet does not accept new payments from them. Install 1.9.0 over your current app; your wallet stays. Payments you already hold can still be settled, and the app offers to move your reserve. Money you set aside for someone on the previous contract stays there until its date.
 
 ## Security changes in this release
 
 **Contract**
+- **No tips.** The sender pays exactly the amount. The recipient pays one 0.5% fee, and a third phone that delivers the payment earns half of that fee, even with no USDC of its own. A tip field in a payment is refused.
 - **Guarantees.** You can set money aside for one shop or person until a date. Until then only they can be paid from it, and you cannot withdraw it, spend it elsewhere or take it back.
 - A signed payment that its payer cannot cover can be recorded on the contract, which blocks that much from being withdrawn until it settles.
 - Contract wallets can no longer be payers, because changing their owner could cancel payments already handed over.
@@ -41,7 +42,7 @@ Android versions before 1.7.1 sign payments for an older contract, and the curre
 
 ## How payments are protected
 
-- A payment is signed on your device. The signature covers the amount, recipient, tip and contract, so nobody can change them, and the contract pays each payment once.
+- A payment is signed on your device. The signature covers the amount, recipient and contract, so nobody can change them, and the contract pays each payment once.
 - Signed payments do not expire, and nobody can cancel them.
 - The contract has no owner, admin key, pause or upgrade path. Circle can block an address or pause USDC itself.
 - Your keys and recovery phrase never leave your device. Wayamesh never asks for them.
@@ -61,9 +62,10 @@ Android versions before 1.7.1 sign payments for an older contract, and the curre
 
 ## What was tested
 
-- 152 contract tests. Seven are randomised with 128,000 actions each, including a payer who keeps trying to take guaranteed money back.
-- On Arc Testnet, a payer emptied their open balance to a second address and the guaranteed recipient was still paid.
-- 27 web wallet test suites and 162 mobile tests.
+- 139 contract tests. Seven are randomised with 128,000 actions each, including a payer who keeps trying to take guaranteed money back.
+- On Arc Testnet, a payer emptied their open balance to a second address and the guaranteed recipient was still paid (previous contract version, same guarantee code).
+- On Arc Testnet, a courier with an empty wallet delivered a payment through the live service and was paid.
+- 27 web wallet test suites and 161 mobile tests.
 
 ## Before mainnet
 
