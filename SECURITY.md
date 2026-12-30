@@ -31,6 +31,7 @@ Android versions before 1.7.1 sign payments for an older contract, and the curre
 - Bluetooth payments from strangers are limited, so they cannot crowd out real ones.
 
 **Web**
+- Every payment asks for your face, fingerprint, PIN or passphrase. A group payout asks once, and a scheduled payment asks when you set it up.
 - The saved wallet is encrypted with your PIN and a second key that the browser will not export. Copied wallet data did not open in another browser in our test, even with the correct PIN.
 - Money promised to unsettled payments is checked on the contract again before every withdrawal.
 
@@ -61,7 +62,7 @@ Android versions before 1.7.1 sign payments for an older contract, and the curre
 
 - 152 contract tests. Seven are randomised with 128,000 actions each, including a payer who keeps trying to take guaranteed money back.
 - On Arc Testnet, a payer emptied their open balance to a second address and the guaranteed recipient was still paid.
-- 26 web wallet test suites and 160 mobile tests.
+- 27 web wallet test suites and 160 mobile tests.
 
 ## Before mainnet
 
